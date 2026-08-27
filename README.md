@@ -1,5 +1,12 @@
 # Cosmic GPS / PTA Network Lab
 
+## Citation and preservation
+
+Stable software releases are archived on Zenodo for long-term preservation
+and citation. The live application remains available through GitHub Pages.
+
+Live app:
+https://carlmendezg-oss.github.io/cosmic-gps-pta-lab/
 **Version 0.2.0**
 
 ## 🌐 Live application
