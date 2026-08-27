@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Interactive pulsar navigation and PTA correlation laboratory using the 67-pulsar NANOGrav 15-year sky geometry.">
+<title>Cosmic GPS / PTA Network Lab v0.2</title>
+<style>
+:root{
+  --bg:#050b13;--panel:#0b1726;--panel2:#0e2035;--line:#203e57;
+  --text:#eef7ff;--muted:#8eabc1;--cyan:#46d8ff;--gold:#ffd166;
+  --green:#65e6a5;--red:#ff7187;--violet:#b795ff;--blue:#69a7ff;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 50% -15%,#123353 0,#071321 38%,var(--bg) 72%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;background:#06111eea;border-bottom:1px solid #16324a;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#134b70,#091c30);border:1px solid #3a708f;color:var(--cyan);font-weight:900;box-shadow:0 0 30px #46d8ff22}
+h1{font-size:18px;margin:0}.sub{font-size:11px;color:var(--muted);margin-top:3px}.badge{font-size:10px;border:1px solid #31536d;border-radius:999px;padding:6px 9px;color:#bad3e5}
+.tabs{max-width:1500px;margin:12px auto 0;padding:0 14px;display:flex;gap:8px;flex-wrap:wrap}
+.tab{padding:9px 13px;background:#0b1a2a;border:1px solid #25445c;color:#a9c4d8;border-radius:10px;cursor:pointer}.tab.active{color:white;border-color:#43bde7;background:#10334d;box-shadow:0 0 20px #46d8ff16}
+.workspace{max-width:1500px;margin:0 auto;padding:12px 14px 24px}
+.view{display:none}.view.active{display:block}
+.grid3{display:grid;grid-template-columns:350px minmax(520px,1fr) 390px;gap:12px}
+.panel{background:linear-gradient(180deg,#0b1828ef,#081421ef);border:1px solid #17364e;border-radius:15px;overflow:hidden;box-shadow:0 14px 36px #0005}
+.panel h2{margin:0;padding:12px 14px;border-bottom:1px solid #17364e;color:#b9d6e9;font-size:12px;letter-spacing:.09em;text-transform:uppercase}
+.sec{padding:12px 14px;border-bottom:1px solid #153047}.sec:last-child{border-bottom:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+label{display:block;color:var(--muted);font-size:10px;margin-bottom:5px} input,select,button{font:inherit}
+input[type=number],select{width:100%;background:#06131f;border:1px solid #294a62;color:var(--text);border-radius:8px;padding:8px}
+input[type=range]{width:100%;accent-color:var(--cyan)}
+button{border:1px solid #315b78;background:#102a43;color:var(--text);border-radius:9px;padding:8px 10px;cursor:pointer} button:hover{background:#153752;border-color:#50bbe4}.primary{background:linear-gradient(135deg,#147da4,#164e6b);border-color:#39c7ef}
+.small{font-size:10px}.muted{color:var(--muted)}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.cyan{color:var(--cyan)}.gold{color:var(--gold)}.green{color:var(--green)}.violet{color:var(--violet)}.red{color:var(--red)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:7px}.kpi{background:#061522;border:1px solid #1d3b52;border-radius:10px;padding:9px}.kpi .l{font-size:9px;color:var(--muted)}.kpi .v{font-size:16px;font-weight:750;margin-top:4px;font-variant-numeric:tabular-nums}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#06131f;border:1px solid #1f3d53;border-radius:9px;padding:9px;font-size:10px;color:#c0d7e8;overflow:auto;line-height:1.6}
+.canvasWrap{position:relative;min-height:650px;background:radial-gradient(circle at center,#102a44,#06111e 62%,#03080e)}
+.sky{display:block;width:100%;height:650px;touch-action:none}.overlay{position:absolute;left:10px;top:10px;background:#05101cdd;border:1px solid #26455e;border-radius:9px;padding:7px 9px;color:#b6ccdc;font-size:10px;pointer-events:none}.legend{position:absolute;right:10px;bottom:10px;background:#05101ce8;border:1px solid #26455e;border-radius:9px;padding:7px 9px;color:#b6ccdc;font-size:9px;line-height:1.75}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.chart{display:block;width:100%;height:245px;background:#06131f;border:1px solid #1b3a50;border-radius:9px}
+.table{width:100%;border-collapse:collapse;font-size:10px}.table th,.table td{padding:6px;border-bottom:1px solid #143047;text-align:right;font-variant-numeric:tabular-nums}.table th:first-child,.table td:first-child{text-align:left}.table th{color:#9ebbd0}
+.presetGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.notice{background:#0b2132;border:1px solid #24516a;border-radius:10px;padding:10px;font-size:10px;color:#b8d1e2;line-height:1.55}
+.about{max-width:980px;margin:0 auto}.about h2{font-size:22px}.about h3{margin-top:25px;color:#c6e4f5}.about p,.about li{color:#a9c2d4;line-height:1.7;font-size:13px}.about code{background:#0b1c2b;border:1px solid #1c3a50;border-radius:5px;padding:2px 5px}.about a{color:#68d9ff}
+footer{max-width:1500px;margin:0 auto;padding:0 16px 24px;color:#6f8ba0;font-size:9px}
+@media(max-width:1150px){.grid3{grid-template-columns:330px 1fr}.third{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.canvasWrap,.sky{height:590px;min-height:590px}}
+@media(max-width:760px){.grid3{grid-template-columns:1fr}.third{display:block}.canvasWrap,.sky{height:520px;min-height:520px}.badge{display:none}.row4{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">CG</div><div><h1>Cosmic GPS / PTA Network Lab <span class="cyan">v0.2</span></h1><div class="sub">Pulsar navigation geometry + correlated network signatures • NANOGrav 15-year 67-pulsar sky geometry</div></div></div>
+  <div class="badge">STATIC • OFFLINE • OPEN-SOURCE READY</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-view="nav">Cosmic Navigation</button>
+  <button class="tab" data-view="pta">PTA Network Signatures</button>
+  <button class="tab" data-view="about">About & Physics</button>
+</nav>
+
+<div class="workspace">
+<section id="view-nav" class="view active">
+<div class="grid3">
+  <aside class="panel">
+    <h2>Virtual observer</h2>
+    <div class="sec">
+      <div class="row3">
+        <div><label>X [km]</label><input id="nx" type="number" value="800000" step="1000"></div>
+        <div><label>Y [km]</label><input id="ny" type="number" value="-230000" step="1000"></div>
+        <div><label>Z [km]</label><input id="nz" type="number" value="110000" step="1000"></div>
+      </div>
+      <div style="margin-top:8px"><label>Clock offset Δt [µs]</label><input id="nclock" type="number" value="250" step="10"></div>
+      <div style="margin-top:8px"><label>Measurement noise σ [µs] <span id="nNoiseLabel" class="cyan"></span></label><input id="nnoise" type="range" min="0" max="500" step="1" value="20"></div>
+      <div class="row" style="margin-top:9px"><button id="nNewNoise">New noise realization</button><button id="nRandom">Random position</button></div>
+    </div>
+    <div class="sec">
+      <label>Presets</label>
+      <div class="presetGrid">
+        <button data-navpreset="moon">Lunar distance</button>
+        <button data-navpreset="light">1 light-second</button>
+        <button data-navpreset="deep">Deep space</button>
+        <button data-navpreset="clock">Clock only</button>
+      </div>
+    </div>
+    <div class="sec">
+      <label>Pulsar selection strategy</label>
+      <select id="nstrategy"><option value="geometry">D-optimal sky geometry</option><option value="random">Random subset</option></select>
+      <div style="margin-top:8px"><label>Number of pulsars: <span id="nCountLabel" class="gold"></span></label><input id="ncount" type="range" min="4" max="67" value="12"></div>
+      <button id="nShuffle" style="width:100%;margin-top:7px">Shuffle random ordering</button>
+      <div id="nNames" class="small muted" style="margin-top:8px;max-height:90px;overflow:auto;line-height:1.55"></div>
+    </div>
+    <div class="sec">
+      <div class="formula">c rₐ = cΔt + p̂ₐ·Δr + εₐ<br>x̂ = (AᵀA)⁻¹Aᵀy</div>
+      <p class="small muted">This is a geometric PNT laboratory. It is not an operational X-ray pulsar receiver: intrinsic pulse phase, detector response, full Solar-System ephemerides and propagation effects are outside v0.2.</p>
+    </div>
+  </aside>
+
+  <section class="panel">
+    <h2>67-pulsar celestial reference network</h2>
+    <div class="canvasWrap"><canvas id="navSky" class="sky"></canvas><div class="overlay">Drag: rotate • wheel: zoom • hover: identify</div><div class="legend"><div><span class="dot" style="background:#ffd166"></span>selected pulsar</div><div><span class="dot" style="background:#456179"></span>not selected</div><div><span class="dot" style="background:#46d8ff"></span>true displacement</div><div><span class="dot" style="background:#65e6a5"></span>recovered displacement</div></div></div>
+  </section>
+
+  <aside class="panel third">
+    <div>
+      <h2>PNT recovery</h2>
+      <div class="sec"><div class="kpis"><div class="kpi"><div class="l">Position error</div><div id="nPosErr" class="v green">—</div></div><div class="kpi"><div class="l">Clock error</div><div id="nClockErr" class="v cyan">—</div></div><div class="kpi"><div class="l">Geometric PDOP</div><div id="nPDOP" class="v gold">—</div></div><div class="kpi"><div class="l">Condition number</div><div id="nCond" class="v violet">—</div></div></div></div>
+      <div class="sec">
+        <table class="table"><thead><tr><th>State</th><th>True</th><th>Recovered</th><th>Error</th></tr></thead><tbody>
+          <tr><td>X [km]</td><td id="ntx"></td><td id="nrx"></td><td id="nex"></td></tr>
+          <tr><td>Y [km]</td><td id="nty"></td><td id="nry"></td><td id="ney"></td></tr>
+          <tr><td>Z [km]</td><td id="ntz"></td><td id="nrz"></td><td id="nez"></td></tr>
+          <tr><td>Δt [µs]</td><td id="ntt"></td><td id="nrt"></td><td id="net"></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div>
+      <h2>Simultaneous timing residuals</h2>
+      <div class="sec"><canvas id="navBars" class="chart"></canvas><div id="navHover" class="formula" style="margin-top:8px">Hover over a pulsar on the sphere.</div></div>
+    </div>
+  </aside>
+</div>
+</section>
+
+<section id="view-pta" class="view">
+<div class="grid3">
+  <aside class="panel">
+    <h2>Network covariance mixer</h2>
+    <div class="sec">
+      <div class="presetGrid">
+        <button data-ptapreset="clock">Clock / monopole</button>
+        <button data-ptapreset="dipole">Dipole / ephemeris-like</button>
+        <button data-ptapreset="hd">Hellings–Downs / GWB</button>
+        <button data-ptapreset="mixed">Mixed network</button>
+        <button data-ptapreset="noise">Independent noise</button>
+      </div>
+    </div>
+    <div class="sec">
+      <label>Monopole RMS amplitude <span id="aMLabel" class="cyan"></span></label><input id="aM" type="range" min="0" max="2" step="0.02" value="0.60">
+      <label style="margin-top:8px">Dipole RMS amplitude <span id="aDLabel" class="gold"></span></label><input id="aD" type="range" min="0" max="2" step="0.02" value="0.70">
+      <label style="margin-top:8px">HD/GWB RMS amplitude <span id="aHLabel" class="green"></span></label><input id="aH" type="range" min="0" max="2" step="0.02" value="1.00">
+      <label style="margin-top:8px">Independent pulsar noise RMS <span id="aNLabel" class="violet"></span></label><input id="aN" type="range" min="0.02" max="2" step="0.02" value="0.30">
+    </div>
+    <div class="sec">
+      <label>Simultaneous time samples: <span id="samplesLabel" class="gold"></span></label><input id="samples" type="range" min="16" max="512" step="16" value="128">
+      <button id="generatePTA" class="primary" style="width:100%;margin-top:9px">Generate network observation</button>
+    </div>
+    <div class="sec">
+      <label>Pair-edge display</label>
+      <select id="edgeMode"><option value="empirical">Empirical correlation</option><option value="hd">Hellings–Downs template</option><option value="dipole">Dipole cos ζ template</option><option value="monopole">Monopole template</option></select>
+      <div style="margin-top:8px"><label>Strongest pair edges: <span id="edgeCountLabel" class="cyan"></span></label><input id="edgeCount" type="range" min="0" max="300" step="10" value="100"></div>
+    </div>
+    <div class="sec">
+      <div class="formula">Σ = A_M² J + A_D² D + A_HD² Γ_HD + A_N² I</div>
+      <p class="small muted">The simulator draws all pulsars jointly from this covariance. HD is treated correctly as a pair-correlation law, not as a deterministic common waveform.</p>
+    </div>
+  </aside>
+
+  <section class="panel">
+    <h2>PTA correlation network</h2>
+    <div class="canvasWrap"><canvas id="ptaSky" class="sky"></canvas><div class="overlay">Node color = latest simultaneous residual • edges = selected pair signature</div><div class="legend"><div><span class="dot" style="background:#46d8ff"></span>positive residual / correlation</div><div><span class="dot" style="background:#ff7187"></span>negative residual / correlation</div><div>2211 unique pulsar pairs</div></div></div>
+  </section>
+
+  <aside class="panel third">
+    <div>
+      <h2>Injected vs recovered spatial power</h2>
+      <div class="sec">
+        <table class="table"><thead><tr><th>Component</th><th>Injected q=A²</th><th>Recovered q</th><th>Recovered RMS</th></tr></thead><tbody>
+          <tr><td>Monopole</td><td id="tM"></td><td id="rM"></td><td id="rMrms"></td></tr>
+          <tr><td>Dipole</td><td id="tD"></td><td id="rD"></td><td id="rDrms"></td></tr>
+          <tr><td>HD / GWB</td><td id="tH"></td><td id="rH"></td><td id="rHrms"></td></tr>
+          <tr><td>Independent noise</td><td id="tN"></td><td id="rN"></td><td id="rNrms"></td></tr>
+        </tbody></table>
+      </div>
+      <div class="sec"><div class="kpis"><div class="kpi"><div class="l">Dominant recovered signature</div><div id="dominant" class="v cyan">—</div></div><div class="kpi"><div class="l">Pair-template RMSE</div><div id="fitRMSE" class="v gold">—</div></div></div></div>
+      <div class="sec"><div id="ptaInterpret" class="notice">Generate an observation to compare injected and recovered network structure.</div></div>
+    </div>
+    <div>
+      <h2>Angular pair correlations</h2>
+      <div class="sec"><canvas id="pairPlot" class="chart"></canvas><div class="small muted" style="margin-top:7px">Points: empirical pair correlations. Curve: fitted M + D + HD correlation model.</div></div>
+      <h2>Latest simultaneous residual snapshot</h2>
+      <div class="sec"><canvas id="ptaBars" class="chart"></canvas></div>
+    </div>
+  </aside>
+</div>
+</section>
+
+<section id="view-about" class="view">
+<div class="panel about">
+  <div class="sec">
+    <h2>Why this laboratory exists</h2>
+    <p><strong>Cosmic GPS / PTA Network Lab</strong> connects two closely related ideas that are often taught separately: pulsar-based position/navigation/timing (PNT) and pulsar timing arrays (PTAs) as correlated astronomical sensor networks.</p>
+    <h3>1. Cosmic navigation</h3>
+    <p>For a small observer-position error Δr and clock error Δt, the timing residual toward pulsar <em>a</em> contains the geometric term</p>
+    <div class="formula">rₐ ≈ Δt + p̂ₐ·Δr / c + εₐ</div>
+    <p>Multiple pulsars therefore form an overdetermined celestial reference system. The navigation module demonstrates the geometry only; operational XNAV requires pulse-phase models, detectors, ephemerides and additional corrections.</p>
+    <h3>2. Network signatures</h3>
+    <p>PTAs look for spatial structure shared across many pulsars. A clock-like disturbance is monopolar; ephemeris-like errors can produce dipolar structure; an isotropic stochastic gravitational-wave background is expected to produce the Hellings–Downs angular correlation between pulsar pairs.</p>
+    <div class="formula">Γ_HD(ζ)=3/2 x ln x − 1/4 x + 1/2, &nbsp; x=(1−cosζ)/2</div>
+    <p>The network module simulates a covariance mixture and asks whether the spatial components can be recovered from many simultaneous samples.</p>
+    <h3>Scope and limitations</h3>
+    <ul>
+      <li>Uses the 67-pulsar sky geometry derived from public NANOGrav 15-year timing models.</li>
+      <li>Designed for education, intuition, method development and reproducible demonstrations.</li>
+      <li>Not an operational spacecraft navigation system and not a substitute for the full NANOGrav likelihood/PFOS pipeline.</li>
+      <li>Network amplitudes are dimensionless demonstration units in v0.2.</li>
+    </ul>
+    <h3>Data and references</h3>
+    <p>NANOGrav 15-year public timing release: <a href="https://zenodo.org/records/16051178" target="_blank" rel="noopener">Zenodo record 16051178</a>. The source repository package includes citation and deployment files for community reuse.</p>
+  </div>
+</div>
+</section>
+</div>
+
+<footer>Cosmic GPS / PTA Network Lab v0.2.0 • Code intended for open scientific/educational use • Upstream NANOGrav data retain their original terms and attribution.</footer>
+
+<script>
+const PULSARS=[{"name":"B1855+09","lon":286.86348578,"lat":32.32148299,"px":0.245145864518,"py":-0.808722639121,"pz":0.534669241759,"geometryRank":66},{"name":"B1937+21","lon":301.97324448,"lat":42.29675208,"px":0.391672019454,"py":-0.627458063057,"pz":0.672970585004,"geometryRank":1},{"name":"B1953+29","lon":309.69134379,"lat":48.68454444,"px":0.421640511184,"py":-0.508024599909,"pz":0.751086070444,"geometryRank":41},{"name":"J0023+0923","lon":9.07038485,"lat":6.30910823,"px":0.981514656446,"py":0.156692876525,"pz":0.109892318328,"geometryRank":19},{"name":"J0030+0451","lon":8.91035116,"lat":1.44569864,"px":0.987617425756,"py":0.154839566856,"pz":0.025229523941,"geometryRank":7},{"name":"J0340+4130","lon":62.61406089,"lat":21.33447165,"px":0.428460489113,"py":0.827080799072,"pz":0.363811711019,"geometryRank":12},{"name":"J0406+3039","lon":65.51429639,"lat":9.60193328,"px":0.408659675618,"py":0.89731508229,"pz":0.166802016229,"geometryRank":40},{"name":"J0437-4715","lon":50.46886858,"lat":-67.87322632,"px":0.239741309315,"py":0.290507718938,"pz":-0.926352724315,"geometryRank":8},{"name":"J0509+0856","lon":77.11346323,"lat":-13.93457143,"px":0.216457855062,"py":0.946126181739,"pz":-0.240813714746,"geometryRank":17},{"name":"J0557+1551","lon":89.39924514,"lat":-7.60296725,"px":0.010392781663,"py":0.991154204155,"pz":-0.132307723413,"geometryRank":36},{"name":"J0605+3757","lon":91.03687361,"lat":14.52528344,"px":-0.017517473336,"py":0.967878548669,"pz":0.250807203155,"geometryRank":42},{"name":"J0610-2100","lon":93.34233308,"lat":-44.41733803,"px":-0.04164258159,"py":0.713045976186,"pz":-0.699879511947,"geometryRank":2},{"name":"J0613-0200","lon":93.79900894,"lat":-25.40714294,"px":-0.059848418887,"py":0.901296953079,"pz":-0.429047746908,"geometryRank":24},{"name":"J0636+5128","lon":96.36314892,"lat":28.24309834,"px":-0.09763521396,"py":0.87552058615,"pz":0.473213554564,"geometryRank":33},{"name":"J0645+5158","lon":98.05854853,"lat":28.85263773,"px":-0.122782910479,"py":0.867214862149,"pz":0.482558535063,"geometryRank":27},{"name":"J0709+0458","lon":108.06899651,"lat":-17.38064959,"px":-0.296000442144,"py":0.907276691689,"pz":-0.298718501214,"geometryRank":31},{"name":"J0740+6620","lon":103.75913535,"lat":44.1024787,"px":-0.170792545142,"py":0.697489817749,"pz":0.695943863153,"geometryRank":4},{"name":"J0931-1902","lon":152.37696575,"lat":-31.77672608,"px":-0.753209180546,"py":0.394153891881,"pz":-0.526610520078,"geometryRank":10},{"name":"J1012+5307","lon":133.36110842,"lat":38.7553014,"px":-0.535424368291,"py":0.566965799152,"pz":0.625995629723,"geometryRank":16},{"name":"J1012-4235","lon":176.78919421,"lat":-48.91085569,"px":-0.656200746939,"py":0.036811462804,"pz":-0.753687930064,"geometryRank":15},{"name":"J1022+1001","lon":153.86583001,"lat":-0.06384244,"px":-0.897764488354,"py":0.440474382766,"pz":-0.001114260473,"geometryRank":29},{"name":"J1024-0719","lon":160.73434221,"lat":-16.04476244,"px":-0.907226411666,"py":0.317095834375,"pz":-0.276388259152,"geometryRank":21},{"name":"J1125+7819","lon":115.62931702,"lat":62.45204363,"px":-0.200049106117,"py":0.416987009263,"pz":0.886624040531,"geometryRank":9},{"name":"J1312+0051","lon":196.45394722,"lat":7.92051327,"px":-0.949898577184,"py":-0.280542480947,"pz":0.137799163455,"geometryRank":3},{"name":"J1453+1902","lon":214.2087141,"lat":33.90461029,"px":-0.686378957338,"py":-0.466615278339,"pz":0.557811893871,"geometryRank":20},{"name":"J1455-3330","lon":231.34754032,"lat":-16.04479841,"px":-0.600264350677,"py":-0.750527751645,"pz":-0.276388862506,"geometryRank":6},{"name":"J1600-3053","lon":244.34767809,"lat":-10.07184325,"px":-0.426237654633,"py":-0.887545737225,"pz":-0.174882892549,"geometryRank":28},{"name":"J1614-2230","lon":245.78829891,"lat":-1.25682275,"px":-0.410010637568,"py":-0.911816966025,"pz":-0.021933936018,"geometryRank":34},{"name":"J1630+3734","lon":234.972918,"lat":58.33052269,"px":-0.301341390935,"py":-0.429927452212,"pz":0.85109091873,"geometryRank":14},{"name":"J1640+2224","lon":243.98909421,"lat":44.0585097,"px":-0.315149615115,"py":-0.645840435383,"pz":0.695392588483,"geometryRank":25},{"name":"J1643-1224","lon":251.08722333,"lat":9.77833403,"px":-0.319419507351,"py":-0.932269606134,"pz":0.169836862318,"geometryRank":47},{"name":"J1705-1903","lon":257.1613244,"lat":3.77514488,"px":-0.221724528222,"py":-0.972883955305,"pz":0.065841044158,"geometryRank":48},{"name":"J1713+0747","lon":256.66869913,"lat":30.70035828,"px":-0.198265164521,"py":-0.836678769469,"pz":0.510548294735,"geometryRank":43},{"name":"J1719-1438","lon":260.01696253,"lat":8.45261319,"px":-0.1714735766,"py":-0.974161354188,"pz":0.146991389323,"geometryRank":54},{"name":"J1730-2304","lon":263.18608233,"lat":0.18885801,"px":-0.118644520674,"py":-0.992931323334,"pz":0.003296188186,"geometryRank":11},{"name":"J1738+0333","lon":264.0949167,"lat":26.8842408,"px":-0.091761630697,"py":-0.887189126751,"pz":0.452189403356,"geometryRank":56},{"name":"J1741+1351","lon":264.36467093,"lat":37.21119373,"px":-0.078204887151,"py":-0.792562757849,"pz":0.604754719284,"geometryRank":39},{"name":"J1744-1134","lon":266.11941303,"lat":11.80519589,"px":-0.06624579777,"py":-0.976604600506,"pz":0.204584819936,"geometryRank":57},{"name":"J1745+1017","lon":265.73157192,"lat":33.6837249,"px":-0.061933434852,"py":-0.829803664492,"pz":0.554608085087,"geometryRank":51},{"name":"J1747-4036","lon":267.57913298,"lat":-17.20154158,"px":-0.040350172664,"py":-0.954417838951,"pz":-0.295733752315,"geometryRank":22},{"name":"J1751-2857","lon":268.14199195,"lat":-5.53728599,"px":-0.032271378084,"py":-0.994810314937,"pz":-0.09649349953,"geometryRank":37},{"name":"J1802-2124","lon":270.48652608,"lat":2.03737387,"px":0.008486012048,"py":-0.999331819937,"pz":0.035551389015,"geometryRank":52},{"name":"J1811-2405","lon":272.58604601,"lat":-0.67459703,"px":0.045116567148,"py":-0.998912346569,"pz":-0.011773667248,"geometryRank":45},{"name":"J1832-0836","lon":278.29200131,"lat":14.59070738,"px":0.139567031743,"py":-0.957633115409,"pz":0.251912405258,"geometryRank":65},{"name":"J1843-1113","lon":280.94453098,"lat":11.79998618,"px":0.185846378053,"py":-0.961063257596,"pz":0.204495815759,"geometryRank":61},{"name":"J1853+1303","lon":286.25730394,"lat":35.74334922,"px":0.227220254203,"py":-0.77918762791,"pz":0.584155455844,"geometryRank":59},{"name":"J1903+0327","lon":287.56257609,"lat":25.93798153,"px":0.271351635696,"py":-0.857351310286,"pz":0.437398011606,"geometryRank":67},{"name":"J1909-3744","lon":284.22084588,"lat":-15.15553321,"px":0.237115947583,"py":-0.935641529137,"pz":-0.261440158269,"geometryRank":18},{"name":"J1910+1256","lon":291.04141349,"lat":35.10721731,"px":0.293724634053,"py":-0.763528830701,"pz":0.575108306355,"geometryRank":62},{"name":"J1911+1347","lon":291.71692359,"lat":35.88642952,"px":0.299783945485,"py":-0.752676576122,"pz":0.586180482264,"geometryRank":60},{"name":"J1918-0642","lon":290.31463255,"lat":15.35105883,"px":0.334788609191,"py":-0.904341355774,"pz":0.264732505358,"geometryRank":63},{"name":"J1923+2515","lon":297.98094178,"lat":46.69619338,"px":0.321793460519,"py":-0.605691425903,"pz":0.727727191573,"geometryRank":49},{"name":"J1944+0907","lon":299.99545551,"lat":29.89101529,"px":0.43342789989,"py":-0.750856674672,"pz":0.498351793111,"geometryRank":64},{"name":"J1946+3417","lon":309.19883294,"lat":54.16557449,"px":0.370009082885,"py":-0.453694826037,"pz":0.810712207513,"geometryRank":32},{"name":"J2010-1323","lon":301.92448848,"lat":6.49094326,"px":0.52541138655,"py":-0.843305069903,"pz":0.113046158536,"geometryRank":50},{"name":"J2017+0603","lon":308.26118221,"lat":25.04449414,"px":0.561025162611,"py":-0.711371420438,"pz":0.42332194498,"geometryRank":58},{"name":"J2033+1734","lon":316.29008577,"lat":35.06284371,"px":0.591666968287,"py":-0.565605142283,"pz":0.57447456137,"geometryRank":55},{"name":"J2043+1711","lon":318.86847793,"lat":33.9643176,"px":0.624694620358,"py":-0.545561371252,"pz":0.558676490908,"geometryRank":53},{"name":"J2124-3358","lon":312.73878668,"lat":-17.81891693,"px":0.6461007636,"py":-0.699222353648,"pz":-0.306009645984,"geometryRank":5},{"name":"J2145-0750","lon":326.02461013,"lat":5.31305171,"px":0.825714801844,"py":-0.556435788158,"pz":0.092597406402,"geometryRank":26},{"name":"J2214+3000","lon":348.80915799,"lat":37.71314223,"px":0.77604173545,"py":-0.153531502178,"pz":0.611708511204,"geometryRank":46},{"name":"J2229+2643","lon":350.69563546,"lat":33.29017175,"px":0.824903906586,"py":-0.135147718567,"pz":0.548879439463,"geometryRank":44},{"name":"J2234+0611","lon":342.60525061,"lat":14.07943301,"px":0.925600954782,"py":-0.289972606579,"pz":0.243266849244,"geometryRank":13},{"name":"J2234+0944","lon":344.11901685,"lat":17.31856791,"px":0.918226925748,"py":-0.261234356157,"pz":0.297684268974,"geometryRank":38},{"name":"J2302+4442","lon":9.78043509,"lat":45.66543202,"px":0.68868988605,"py":0.118715228502,"pz":0.715271232033,"geometryRank":23},{"name":"J2317+1439","lon":356.12940571,"lat":17.6802341,"px":0.950593102063,"py":-0.064314816511,"pz":0.303704393591,"geometryRank":30},{"name":"J2322+2057","lon":0.13594624,"lat":22.87836372,"px":0.921329689113,"py":0.002186051793,"pz":0.388776060394,"geometryRank":35}];
+const C_LIGHT=299792.458, N=PULSARS.length;
+const $=id=>document.getElementById(id);
+const cam={yaw:.35,pitch:-.25,zoom:1,drag:false,x:0,y:0};
+const nav={noise:PULSARS.map(()=>randn()),random:[...Array(N).keys()],selected:[],sol:null};
+const pta={latest:new Array(N).fill(0),S:null,pairCorr:null,fit:null,pairs:[],diagMean:1};
+
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function zeros(n,m){return Array.from({length:n},()=>Array(m).fill(0))}
+function invert(M){const n=M.length,A=M.map((r,i)=>r.slice().concat([...Array(n)].map((_,j)=>i===j?1:0)));for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;if(Math.abs(A[p][c])<1e-13)return null;[A[c],A[p]]=[A[p],A[c]];let d=A[c][c];for(let j=0;j<2*n;j++)A[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){let f=A[r][c];for(let j=0;j<2*n;j++)A[r][j]-=f*A[c][j]}}return A.map(r=>r.slice(n))}
+function matVec(A,x){return A.map(r=>r.reduce((s,v,j)=>s+v*x[j],0))}
+function fmt(v,d=3){if(!Number.isFinite(v))return"—";let a=Math.abs(v);if(a>=1e6)return v.toExponential(3);if(a>=1000)return v.toLocaleString("en-US",{maximumFractionDigits:1});if(a>=1)return v.toFixed(d);if(a>=1e-3)return v.toFixed(4);return v.toExponential(2)}
+function resize(c){let r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.max(10,Math.floor(r.width*d)),h=Math.max(10,Math.floor(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}let x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}}
+function rotate(v){let[x,y,z]=v,cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);[x,y]=[cy*x-sy*y,sy*x+cy*y];let cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);[y,z]=[cp*y-sp*z,sp*y+cp*z];return[x,y,z]}
+function proj(v,cx,cy,R){let[x,y,z]=rotate(v);return{x:cx+R*x*cam.zoom,y:cy-R*z*cam.zoom,depth:y}}
+function sphereGrid(ctx,cx,cy,R){ctx.lineWidth=1;ctx.strokeStyle="#26475e";ctx.beginPath();ctx.arc(cx,cy,R*cam.zoom,0,2*Math.PI);ctx.stroke();function curve(pts){let q=null;for(let v of pts){let p=proj(v,cx,cy,R);if(q){ctx.globalAlpha=(p.depth+q.depth)/2>0?.35:.12;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(p.x,p.y);ctx.stroke()}q=p}ctx.globalAlpha=1}for(let l=0;l<360;l+=30){let a=l*Math.PI/180,p=[];for(let b=-90;b<=90;b+=4){let t=b*Math.PI/180;p.push([Math.cos(t)*Math.cos(a),Math.cos(t)*Math.sin(a),Math.sin(t)])}curve(p)}for(let b=-60;b<=60;b+=30){let t=b*Math.PI/180,p=[];for(let l=0;l<=360;l+=4){let a=l*Math.PI/180;p.push([Math.cos(t)*Math.cos(a),Math.cos(t)*Math.sin(a),Math.sin(t)])}curve(p)}}
+function bindSphere(canvas,draw,hover){canvas.onpointerdown=e=>{cam.drag=true;cam.x=e.clientX;cam.y=e.clientY;canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(cam.drag){cam.yaw+=(e.clientX-cam.x)*.008;cam.pitch=Math.max(-1.45,Math.min(1.45,cam.pitch+(e.clientY-cam.y)*.008));cam.x=e.clientX;cam.y=e.clientY;draw();document.querySelectorAll(".sky").forEach(c=>{if(c!==canvas&&c.offsetParent)drawActiveSky(c)})}else if(hover)hover(e)};canvas.onpointerup=()=>cam.drag=false;canvas.onpointercancel=()=>cam.drag=false;canvas.addEventListener("wheel",e=>{e.preventDefault();cam.zoom=Math.max(.65,Math.min(1.35,cam.zoom*Math.exp(-e.deltaY*.001)));draw()},{passive:false})}
+function drawActiveSky(c){if(c.id==="navSky")drawNavSky();else drawPTASky()}
+
+// ---------- Navigation ----------
+function navOrder(){if($("nstrategy").value==="geometry")return[...Array(N).keys()].sort((a,b)=>PULSARS[a].geometryRank-PULSARS[b].geometryRank);return nav.random}
+function solveNav(){
+  let n=+$("ncount").value;nav.selected=navOrder().slice(0,n);$("nCountLabel").textContent=n;$("nNames").textContent=nav.selected.map(i=>PULSARS[i].name).join(" · ");$("nNoiseLabel").textContent=$("nnoise").value+" µs";
+  let tr=[C_LIGHT*(+$("nclock").value||0)*1e-6,+$("nx").value||0,+$("ny").value||0,+$("nz").value||0],sig=C_LIGHT*(+$("nnoise").value||0)*1e-6,F=zeros(4,4),b=Array(4).fill(0),obs=[];
+  for(let i of nav.selected){let p=PULSARS[i],a=[1,p.px,p.py,p.pz],y=a.reduce((s,v,j)=>s+v*tr[j],0)+sig*nav.noise[i];obs.push({i,y});for(let r=0;r<4;r++){b[r]+=a[r]*y;for(let c=0;c<4;c++)F[r][c]+=a[r]*a[c]}}
+  let Q=invert(F);if(!Q){nav.sol={fail:true,obs};return}let hat=matVec(Q,b),e=hat.map((v,i)=>v-tr[i]),pos=Math.hypot(e[1],e[2],e[3]),clk=e[0]/C_LIGHT*1e6,pdop=Math.sqrt(Math.max(0,Q[1][1]+Q[2][2]+Q[3][3]));
+  let eig=jacobi4(F).filter(x=>x>1e-12).sort((a,b)=>a-b),cond=eig.length===4?eig[3]/eig[0]:Infinity;nav.sol={tr,hat,e,pos,clk,pdop,cond,obs}
+}
+function jacobi4(M){let A=M.map(r=>r.slice());for(let it=0;it<70;it++){let p=0,q=1,m=Math.abs(A[0][1]);for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)if(Math.abs(A[i][j])>m){m=Math.abs(A[i][j]);p=i;q=j}if(m<1e-11)break;let ph=.5*Math.atan2(2*A[p][q],A[q][q]-A[p][p]),c=Math.cos(ph),s=Math.sin(ph),app=c*c*A[p][p]-2*s*c*A[p][q]+s*s*A[q][q],aqq=s*s*A[p][p]+2*s*c*A[p][q]+c*c*A[q][q];for(let k=0;k<4;k++)if(k!==p&&k!==q){let x=A[k][p],y=A[k][q];A[k][p]=A[p][k]=c*x-s*y;A[k][q]=A[q][k]=s*x+c*y}A[p][p]=app;A[q][q]=aqq;A[p][q]=A[q][p]=0}return[A[0][0],A[1][1],A[2][2],A[3][3]]}
+function navUI(){let s=nav.sol;if(!s||s.fail)return;$("nPosErr").textContent=fmt(s.pos,2)+" km";$("nClockErr").textContent=fmt(Math.abs(s.clk),3)+" µs";$("nPDOP").textContent=fmt(s.pdop);$("nCond").textContent=fmt(s.cond,2);let ids=["ntt","ntx","nty","ntz"],rids=["nrt","nrx","nry","nrz"],eids=["net","nex","ney","nez"],tv=[s.tr[0]/C_LIGHT*1e6,s.tr[1],s.tr[2],s.tr[3]],hv=[s.hat[0]/C_LIGHT*1e6,s.hat[1],s.hat[2],s.hat[3]],ev=[s.e[0]/C_LIGHT*1e6,s.e[1],s.e[2],s.e[3]];for(let i=0;i<4;i++){ $(ids[i]).textContent=fmt(tv[i]);$(rids[i]).textContent=fmt(hv[i]);$(eids[i]).textContent=fmt(ev[i])}}
+function drawNavSky(){
+  let c=$("navSky"),{x,w,h}=resize(c);x.clearRect(0,0,w,h);let cx=w/2,cy=h/2,R=Math.min(w,h)*.4;sphereGrid(x,cx,cy,R);
+  if(nav.sol&&!nav.sol.fail){function arrow(v,col,l,dy){let m=Math.hypot(...v);if(m<1e-9)return;let p=proj(v.map(a=>a/m),cx,cy,R),sc=Math.min(.72,.15+.12*Math.log10(1+m/1000)),ex=cx+(p.x-cx)*sc,ey=cy+(p.y-cy)*sc;x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(cx,cy);x.lineTo(ex,ey);x.stroke();x.fillStyle=col;x.beginPath();x.arc(ex,ey,5,0,2*Math.PI);x.fill();x.font="10px system-ui";x.fillText(l,ex+7,ey+dy)}arrow(nav.sol.tr.slice(1),"#46d8ff","TRUE",-4);arrow(nav.sol.hat.slice(1),"#65e6a5","REC",11)}
+  let S=new Set(nav.selected);nav.screen=[];let pts=PULSARS.map((p,i)=>({i,p:proj([p.px,p.py,p.pz],cx,cy,R)})).sort((a,b)=>a.p.depth-b.p.depth);for(let o of pts){let sel=S.has(o.i),r=sel?5:2.6;x.globalAlpha=o.p.depth>0?1:.3;if(sel){x.strokeStyle="#ffd16644";x.beginPath();x.moveTo(cx,cy);x.lineTo(o.p.x,o.p.y);x.stroke()}x.fillStyle=sel?"#ffd166":"#456179";x.beginPath();x.arc(o.p.x,o.p.y,r,0,2*Math.PI);x.fill();if(sel&&nav.selected.length<=12&&o.p.depth>-.2){x.fillStyle="#e1f2ff";x.font="9px system-ui";x.fillText(PULSARS[o.i].name,o.p.x+6,o.p.y-5)}nav.screen.push({i:o.i,x:o.p.x,y:o.p.y,r:8})}x.globalAlpha=1;x.fillStyle="white";x.beginPath();x.arc(cx,cy,3,0,2*Math.PI);x.fill()
+}
+function drawBars(canvas,vals,labels,colors){let{x,w,h}=resize(canvas);x.clearRect(0,0,w,h);if(!vals.length)return;let ma=Math.max(...vals.map(Math.abs),1e-9),mid=h/2,L=38,R=8,bw=(w-L-R)/vals.length;x.strokeStyle="#315169";x.beginPath();x.moveTo(L,mid);x.lineTo(w-R,mid);x.stroke();vals.forEach((v,j)=>{let bh=(h/2-18)*Math.abs(v)/ma,xx=L+j*bw+1,yy=v>=0?mid-bh:mid;x.fillStyle=colors?colors[j]:(v>=0?"#46d8ff":"#b795ff");x.globalAlpha=.82;x.fillRect(xx,yy,Math.max(1,bw-2),bh)});x.globalAlpha=1;x.fillStyle="#91a9bd";x.font="9px system-ui";x.fillText("+"+fmt(ma,2),3,11);x.fillText("0",18,mid+3);x.fillText("-"+fmt(ma,2),3,h-5)}
+function navDraw(){solveNav();navUI();drawNavSky();let o=nav.sol?.obs||[];drawBars($("navBars"),o.map(z=>z.y/C_LIGHT*1e6),o.map(z=>PULSARS[z.i].name))}
+function navHover(e){let r=$("navSky").getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=1e9;for(let p of nav.screen||[]){let d=Math.hypot(mx-p.x,my-p.y);if(d<p.r&&d<bd){bd=d;best=p}}if(best){let p=PULSARS[best.i],o=nav.sol?.obs.find(z=>z.i===best.i);$("navHover").innerHTML="<b>"+p.name+"</b><br>ecliptic λ="+p.lon.toFixed(2)+"°, β="+p.lat.toFixed(2)+"°<br>unit vector=("+p.px.toFixed(3)+", "+p.py.toFixed(3)+", "+p.pz.toFixed(3)+")"+(o?"<br>observed residual="+fmt(o.y/C_LIGHT*1e6,3)+" µs":"")}}
+
+// ---------- Pair templates / PTA ----------
+function hdGamma(cosz,i,j){if(i===j)return 1;let xx=(1-cosz)/2;if(xx<1e-14)return .5;return 1.5*xx*Math.log(xx)-.25*xx+.5}
+for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){let a=PULSARS[i],b=PULSARS[j],cz=Math.max(-1,Math.min(1,a.px*b.px+a.py*b.py+a.pz*b.pz));pta.pairs.push({i,j,cos:cz,ang:Math.acos(cz)*180/Math.PI,hd:hdGamma(cz,i,j)})}
+function cholesky(A){let n=A.length,L=zeros(n,n);for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=A[i][j];for(let k=0;k<j;k++)s-=L[i][k]*L[j][k];if(i===j){if(s<1e-12)s=1e-12;L[i][j]=Math.sqrt(s)}else L[i][j]=s/L[j][j]}return L}
+function setLabels(){for(let id of ["aM","aD","aH","aN"])$(id+"Label").textContent=(+$(id).value).toFixed(2);$("samplesLabel").textContent=$("samples").value;$("edgeCountLabel").textContent=$("edgeCount").value}
+function generatePTA(){
+  setLabels();let am=+$("aM").value,ad=+$("aD").value,ah=+$("aH").value,an=+$("aN").value,T=+$("samples").value,qm=am*am,qd=ad*ad,qh=ah*ah,qn=an*an,S=zeros(N,N),Sig=zeros(N,N);
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){let pi=PULSARS[i],pj=PULSARS[j],cz=pi.px*pj.px+pi.py*pj.py+pi.pz*pj.pz,h=hdGamma(cz,i,j);Sig[i][j]=qm+qd*cz+qh*h+(i===j?qn:0)}
+  let L=cholesky(Sig),latest=null;
+  for(let t=0;t<T;t++){let z=Array.from({length:N},randn),v=Array(N).fill(0);for(let i=0;i<N;i++){let s=0;for(let k=0;k<=i;k++)s+=L[i][k]*z[k];v[i]=s}if(t===T-1)latest=v;for(let i=0;i<N;i++)for(let j=0;j<=i;j++)S[i][j]+=v[i]*v[j]/T}
+  for(let i=0;i<N;i++)for(let j=0;j<i;j++)S[j][i]=S[i][j];
+  let XtX=zeros(3,3),Xty=Array(3).fill(0),corr=[],se=0;
+  for(let p of pta.pairs){let x=[1,p.cos,p.hd],y=S[p.i][p.j];for(let a=0;a<3;a++){Xty[a]+=x[a]*y;for(let b=0;b<3;b++)XtX[a][b]+=x[a]*x[b]}let den=Math.sqrt(Math.max(1e-15,S[p.i][p.i]*S[p.j][p.j]));corr.push(y/den)}
+  let inv=invert(XtX),qhat=matVec(inv,Xty),diag=S.reduce((s,r,i)=>s+r[i],0)/N,qnHat=diag-qhat[0]-qhat[1]-qhat[2];
+  for(let k=0;k<pta.pairs.length;k++){let p=pta.pairs[k],pred=qhat[0]+qhat[1]*p.cos+qhat[2]*p.hd,den=diag;se+=(corr[k]-pred/den)**2}
+  pta.latest=latest;pta.S=S;pta.pairCorr=corr;pta.diagMean=diag;pta.fit={q:[qm,qd,qh,qn],h:[qhat[0],qhat[1],qhat[2],qnHat],rmse:Math.sqrt(se/pta.pairs.length)};
+  ptaUI();drawPTASky();drawPairPlot();drawBars($("ptaBars"),latest,PULSARS.map(p=>p.name),latest.map(v=>v>=0?"#46d8ff":"#ff7187"))
+}
+function ptaUI(){let f=pta.fit;if(!f)return;let trueIds=["tM","tD","tH","tN"],recIds=["rM","rD","rH","rN"],rmsIds=["rMrms","rDrms","rHrms","rNrms"];for(let i=0;i<4;i++){ $(trueIds[i]).textContent=fmt(f.q[i]);$(recIds[i]).textContent=fmt(f.h[i]);$(rmsIds[i]).textContent=fmt(Math.sqrt(Math.max(0,f.h[i])))}let names=["MONOPOLE","DIPOLE","HD / GWB"],vals=f.h.slice(0,3).map(v=>Math.max(0,v)),m=vals.indexOf(Math.max(...vals));$("dominant").textContent=names[m];$("fitRMSE").textContent=fmt(f.rmse,4);let s=`Recovered off-diagonal spatial power is dominated by <b>${names[m]}</b>. With more simultaneous samples, empirical pair correlations should approach the injected covariance mixture.`;if(+$("samples").value<64)s+=" Increase the sample count to see the network law emerge more clearly."; $("ptaInterpret").innerHTML=s}
+function pairValue(k,mode){let p=pta.pairs[k];if(mode==="hd")return p.hd;if(mode==="dipole")return p.cos;if(mode==="monopole")return 1;return pta.pairCorr?pta.pairCorr[k]:0}
+function drawPTASky(){
+  let c=$("ptaSky"),{x,w,h}=resize(c);x.clearRect(0,0,w,h);let cx=w/2,cy=h/2,R=Math.min(w,h)*.4;sphereGrid(x,cx,cy,R);let pts=PULSARS.map((p,i)=>({i,p:proj([p.px,p.py,p.pz],cx,cy,R)})),mode=$("edgeMode").value,K=+$("edgeCount").value,edges=pta.pairs.map((p,k)=>({p,k,v:pairValue(k,mode)})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,K);
+  for(let e of edges){let a=pts[e.p.i].p,b=pts[e.p.j].p,mag=Math.min(1,Math.abs(e.v));x.strokeStyle=e.v>=0?"#46d8ff":"#ff7187";x.globalAlpha=.05+.30*mag;x.lineWidth=.5+1.2*mag;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}
+  let ma=Math.max(...pta.latest.map(Math.abs),1e-9);for(let o of pts.sort((a,b)=>a.p.depth-b.p.depth)){let v=pta.latest[o.i]||0,t=Math.min(1,Math.abs(v)/ma);x.globalAlpha=o.p.depth>0?1:.35;x.fillStyle=v>=0?`rgba(70,216,255,${.35+.65*t})`:`rgba(255,113,135,${.35+.65*t})`;x.beginPath();x.arc(o.p.x,o.p.y,3+3*t,0,2*Math.PI);x.fill()}x.globalAlpha=1
+}
+function drawPairPlot(){let c=$("pairPlot"),{x,w,h}=resize(c);x.clearRect(0,0,w,h);if(!pta.pairCorr)return;let L=35,R=8,T=8,B=22,xp=a=>L+(w-L-R)*a/180,yp=v=>T+(h-T-B)*(1-(v+1)/2);x.strokeStyle="#274960";x.beginPath();x.moveTo(L,yp(0));x.lineTo(w-R,yp(0));x.stroke();x.fillStyle="#69a7ff";x.globalAlpha=.25;for(let k=0;k<pta.pairs.length;k++){let p=pta.pairs[k];x.beginPath();x.arc(xp(p.ang),yp(Math.max(-1,Math.min(1,pta.pairCorr[k]))),1.2,0,2*Math.PI);x.fill()}x.globalAlpha=1;
+  let q=pta.fit.h,d=pta.diagMean;x.strokeStyle="#ffd166";x.lineWidth=2;x.beginPath();for(let deg=0;deg<=180;deg+=2){let cz=Math.cos(deg*Math.PI/180),hd=hdGamma(cz,-1,-2),v=(q[0]+q[1]*cz+q[2]*hd)/d,xx=xp(deg),yy=yp(Math.max(-1,Math.min(1,v)));if(deg===0)x.moveTo(xx,yy);else x.lineTo(xx,yy)}x.stroke();x.fillStyle="#91a9bd";x.font="9px system-ui";x.fillText("0°",L,h-5);x.fillText("90°",xp(90)-8,h-5);x.fillText("180°",w-R-22,h-5);x.fillText("+1",3,12);x.fillText("0",12,yp(0)+3);x.fillText("-1",3,h-B)}
+function ptaDraw(){setLabels();drawPTASky();drawPairPlot()}
+
+// ---------- Tabs & events ----------
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$("view-"+b.dataset.view).classList.add("active");setTimeout(()=>{if(b.dataset.view==="nav"){drawNavSky();drawBars($("navBars"),nav.sol?.obs.map(z=>z.y/C_LIGHT*1e6)||[],[])}if(b.dataset.view==="pta")ptaDraw()},30)});
+["nx","ny","nz","nclock","nnoise","ncount","nstrategy"].forEach(id=>$(id).addEventListener("input",navDraw));
+$("nNewNoise").onclick=()=>{nav.noise=PULSARS.map(()=>randn());navDraw()};$("nShuffle").onclick=()=>{shuffle(nav.random);navDraw()};$("nRandom").onclick=()=>{$("nx").value=Math.round((Math.random()*2-1)*1e7);$("ny").value=Math.round((Math.random()*2-1)*1e7);$("nz").value=Math.round((Math.random()*2-1)*1e7);navDraw()};
+document.querySelectorAll("[data-navpreset]").forEach(b=>b.onclick=()=>{let p=b.dataset.navpreset;if(p==="moon"){$("nx").value=384400;$("ny").value=0;$("nz").value=0;$("nclock").value=0}if(p==="light"){$("nx").value=299792;$("ny").value=0;$("nz").value=0;$("nclock").value=0}if(p==="deep"){$("nx").value=1e7;$("ny").value=-5e6;$("nz").value=2e6;$("nclock").value=150}if(p==="clock"){$("nx").value=0;$("ny").value=0;$("nz").value=0;$("nclock").value=1000}navDraw()});
+["aM","aD","aH","aN","samples","edgeCount"].forEach(id=>$(id).addEventListener("input",()=>{setLabels();if(id==="edgeCount")drawPTASky()}));$("edgeMode").onchange=drawPTASky;$("generatePTA").onclick=generatePTA;
+document.querySelectorAll("[data-ptapreset]").forEach(b=>b.onclick=()=>{let p=b.dataset.ptapreset,vals={clock:[1,0,0,.25],dipole:[0,1,0,.25],hd:[0,0,1,.25],mixed:[.6,.7,1,.3],noise:[0,0,0,1]}[p];["aM","aD","aH","aN"].forEach((id,i)=>$(id).value=vals[i]);generatePTA()});
+bindSphere($("navSky"),drawNavSky,navHover);bindSphere($("ptaSky"),drawPTASky,null);window.addEventListener("resize",()=>{if($("view-nav").classList.contains("active"))navDraw();if($("view-pta").classList.contains("active"))ptaDraw()});
+shuffle(nav.random);navDraw();setLabels();generatePTA();
+</script>
+</body>
+</html>

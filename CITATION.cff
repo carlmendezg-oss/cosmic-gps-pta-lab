@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the archived software release."
+title: "Cosmic GPS / PTA Network Lab"
+type: software
+version: 0.2.0
+date-released: 2026-08-27
+authors:
+  - family-names: "Méndez"
+    given-names: "Carlos"
+license: MIT
+keywords:
+  - pulsars
+  - pulsar timing array
+  - navigation
+  - XNAV
+  - Hellings-Downs
+  - NANOGrav
+  - scientific visualization
