@@ -2,6 +2,14 @@
 
 **Version 0.2.0**
 
+## 🌐 Live application
+
+**Try the interactive laboratory online:**
+
+https://carlmendezg-oss.github.io/cosmic-gps-pta-lab/
+
+No installation is required. A modern web browser is sufficient.
+
 An offline, single-file interactive laboratory that connects two ideas:
 
 1. **Pulsar-based position, navigation and timing (PNT)** — recover a virtual observer's 3D displacement and clock offset from pulsar timing residuals.
