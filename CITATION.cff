@@ -3,6 +3,7 @@ message: "If you use Cosmic GPS / PTA Network Lab in research, teaching, or a th
 title: "Cosmic GPS / PTA Network Lab"
 version: "0.5.6"
 date-released: "2026-08-27"
+doi: "10.5281/zenodo.22145659"
 type: software
 authors:
   - family-names: "Méndez"

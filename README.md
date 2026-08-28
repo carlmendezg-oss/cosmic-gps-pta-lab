@@ -114,7 +114,7 @@ Machine-readable citation metadata are in [`CITATION.cff`](CITATION.cff).
 **Carlos Méndez. _Cosmic GPS / PTA Network Lab_, v0.5.6, 2026.**  
 ORCID: https://orcid.org/0000-0003-3232-9188
 
-An earlier Zenodo archive exists at DOI `10.5281/zenodo.22129222`; it should not be cited as the v0.5.6 GitHub tag unless/until that archive is updated to this release.
+**Zenodo archive for v0.5.6:** [10.5281/zenodo.22145659](https://doi.org/10.5281/zenodo.22145659)
 
 ## License
 
