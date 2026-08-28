@@ -1,74 +1,121 @@
-# Cosmic GPS / PTA Network Lab
+# Cosmic GPS / PTA Network Lab — v0.5.6
 
-## Citation and preservation
+**Interactive browser laboratory for pulsar-navigation geometry, dynamic state estimation, PTA-inspired network correlations, modal analysis, reproducible data generation, and quantitative method benchmarking.**
 
-Stable software releases are archived on Zenodo for long-term preservation
-and citation. The live application remains available through GitHub Pages.
+**Live application:** https://carlmendezg-oss.github.io/cosmic-gps-pta-lab/
 
-Live app:
-https://carlmendezg-oss.github.io/cosmic-gps-pta-lab/
-**Version 0.2.0**
+## Start here
 
-## 🌐 Live application
+Open `index.html` locally, or use the GitHub Pages application above.
 
-**Try the interactive laboratory online:**
+For the scientific basis, assumptions, equations, benchmarks, limitations, and version traceability, read:
 
-https://carlmendezg-oss.github.io/cosmic-gps-pta-lab/
+- **[Technical & Scientific Report v0.5.6 (PDF)](docs/TECHNICAL_SCIENTIFIC_REPORT_v0.5.6.pdf)**
+- [Technical report source (Markdown)](docs/TECHNICAL_SCIENTIFIC_REPORT_v0.5.6.md)
+- **[Literature & Novelty Review (PDF)](docs/LITERATURE_NOVELTY_REVIEW_v0.5.6.pdf)**
+- [Literature review source (Markdown)](docs/LITERATURE_NOVELTY_REVIEW_v0.5.6.md)
+- [Prior-art / novelty matrix](docs/NOVELTY_MATRIX_v0.5.6.csv)
+- [BibTeX references](docs/REFERENCES_v0.5.6.bib)
+- [Quantitative benchmark history](benchmarks/BENCHMARK_HISTORY.csv)
 
-No installation is required. A modern web browser is sufficient.
+## What the software currently contains
 
-An offline, single-file interactive laboratory that connects two ideas:
+### Precision Navigation
+- 67-pulsar NANOGrav 15-year sky geometry.
+- Equal or NG15-derived low-frequency proxy weighting.
+- D-optimal, hybrid geometry × proxy, proxy-ranked, and random selection.
+- Weighted least squares:
+  `x_hat = (A^T W A)^(-1) A^T W y`.
+- Formal covariance, PDOP / conditioning, uncertainty visualization, and pulsar-loss experiments.
 
-1. **Pulsar-based position, navigation and timing (PNT)** — recover a virtual observer's 3D displacement and clock offset from pulsar timing residuals.
-2. **Pulsar Timing Array (PTA) spatial signatures** — explore monopolar, dipolar, Hellings–Downs and independent-noise covariance patterns across a 67-pulsar network.
+### Mission Scenarios
+- Interactive 3-D Earth→Moon and Earth→Mars illustrative mission scenes.
+- True / WLS / Kalman navigation tracks.
+- Mission-state and pulsar-measurement export in CSV/JSON.
+- Reproducible synthetic noise through seeded runs.
 
-The embedded sky geometry uses the 67 pulsars employed in the NANOGrav 15-year gravitational-wave-background analysis, derived from public timing models.
+### Dynamic estimation and adaptive navigation
+Permanent navigation baselines:
+1. WLS.
+2. Fixed constant-velocity Kalman.
+3. Threshold NIS Adaptive Kalman.
+4. **Hybrid Adaptive Kalman 2.0 (NIS + CUSUM)** — current accepted adaptive-Q baseline.
 
-## Run locally
+v0.5.6 also records a continuous innovation-adaptive Q candidate that was **rejected** after convergence auditing because its tiny/slow improvement was marginal/non-robust relative to the added nominal adaptive activity.
 
-Open `index.html` in a modern browser. No server, build step, package manager or internet connection is required.
+### Network Modes
+- Multichannel pulsar residual matrix.
+- SVD/PCA-like spatial modes.
+- Monopole and dipole-subspace similarity.
+- FFT temporal baseline.
+- Configurable Hankel-HODMD delay order and retained rank.
+- Multi-frequency recovery and reconstruction-error benchmarks.
 
-## Scientific model
+### PTA Network
+Synthetic covariance mixture:
+`Sigma = A_M^2 J + A_D^2 D + A_HD^2 Gamma_HD + A_N^2 I`,
+using established monopole, dipole, Hellings–Downs, and independent-noise structures.
 
-### Navigation mode
+## Selected quantitative results
 
-For pulsar direction `p_a`,
+These values are **controlled synthetic benchmark results**, not flight XNAV performance claims.
+
+| Development | Controlled result |
+|---|---|
+| Fixed Kalman vs frame WLS, matched constant velocity | ~68.75% RMS reduction |
+| NIS adaptive vs fixed Kalman after impulsive Δv | ~92.54% RMS reduction |
+| v0.5.4 instantaneous-maneuver robustness audit | 94/125 strict ROBUST operating points |
+| Hybrid Adaptive 2.0 vs fixed KF, 25-case maneuver envelope | better in 92% of cases |
+| Two-frequency Hankel-HODMD, r=4 | 100% valid recovery in 300 runs; median period-set error ~0.695% |
+| HODMD r=4 reconstruction vs r=2 | ~47.87% lower clean-signal reconstruction error |
+| Continuous adaptive-Q candidate | rejected in v0.5.6 convergence audit |
+
+See `benchmarks/` and the technical report for definitions and complete conditions.
+
+## Repository structure
 
 ```text
-r_a ≈ Δt + p_a · Δr / c + ε_a
+.
+├── index.html                    # GitHub Pages application
+├── README.md
+├── CITATION.cff
+├── LICENSE
+├── METHODS.md
+├── CHANGELOG.md
+├── ROADMAP.md
+├── DATA_DICTIONARY.md
+├── docs/
+│   ├── TECHNICAL_SCIENTIFIC_REPORT_v0.5.6.pdf
+│   ├── TECHNICAL_SCIENTIFIC_REPORT_v0.5.6.md
+│   ├── LITERATURE_NOVELTY_REVIEW_v0.5.6.pdf
+│   ├── LITERATURE_NOVELTY_REVIEW_v0.5.6.md
+│   ├── NOVELTY_MATRIX_v0.5.6.csv
+│   ├── REFERENCES_v0.5.6.bib
+│   └── assets/
+├── data/
+│   └── ng15_pulsar_geometry_weights_v0.3.csv
+├── benchmarks/
+│   ├── BENCHMARK_HISTORY.csv
+│   └── ...
+└── validation/
+    └── VALIDATION_v*.md
 ```
 
-The demo solves the overdetermined linear system for clock range and 3D displacement.
+## Scientific positioning and limitations
 
-### PTA network mode
+This project **does not claim to invent pulsar navigation**. XNAV is an established research field and has been experimentally demonstrated. The current potentially distinctive contribution is the integrated, reproducible browser laboratory connecting pulsar PNT concepts, PTA-inspired network structure, SVD/Hankel-HODMD modal diagnostics, interactive mission visualization, data export, and explicit method accept/reject benchmarking.
 
-The synthetic covariance is
+The current navigation measurements are controlled synthetic observables. The NG15 weighting is a PTA-derived sensitivity proxy, not an operational X-ray detector precision model. Mission trajectories are illustrative rather than ephemeris-grade astrodynamics. See the technical report and literature review before using results in scientific work.
 
-```text
-Σ = A_M² J + A_D² D + A_HD² Γ_HD + A_N² I
-```
+## Citation
 
-where:
+Machine-readable citation metadata are in [`CITATION.cff`](CITATION.cff).
 
-- `J_ab = 1` is the monopole template,
-- `D_ab = cos ζ_ab` is the dipole template,
-- `Γ_HD(ζ_ab)` is the Hellings–Downs angular correlation,
-- `I` is independent pulsar noise.
+**Carlos Méndez. _Cosmic GPS / PTA Network Lab_, v0.5.6, 2026.**  
+ORCID: https://orcid.org/0000-0003-3232-9188
 
-The app jointly simulates all 67 pulsars, estimates empirical pair correlations, and fits the three off-diagonal spatial templates.
+An earlier Zenodo archive exists at DOI `10.5281/zenodo.22129222`; it should not be cited as the v0.5.6 GitHub tag unless/until that archive is updated to this release.
 
-## Scope
+## License
 
-This is an educational/method-development tool, not an operational XNAV receiver and not a replacement for a full PTA likelihood, optimal-statistic or PFOS pipeline.
-
-## Data attribution
-
-Pulsar sky geometry is derived from the public **NANOGrav 15-year Pulsar Timing Data Release v2.1.0**:
-
-- Zenodo: https://zenodo.org/records/16051178
-
-Upstream data retain their original terms and attribution. The code in this repository is released under the MIT License.
-
-## Community deployment
-
-See `DEPLOYMENT.md` for GitHub Pages, Hugging Face Spaces and Zenodo archiving.
+MIT License. See `LICENSE`.

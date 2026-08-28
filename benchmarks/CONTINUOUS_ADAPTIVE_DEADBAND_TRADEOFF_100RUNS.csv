@@ -1,0 +1,5 @@
+ewma_deadband,nominal_rms_km,nominal_penalty_vs_fixed_pct,nominal_active_run_pct,tiny_slow_rms_km,tiny_gain_vs_hybrid_pct,tiny_gain_vs_fixed_pct,small_gradual_rms_km,small_gradual_gain_vs_hybrid_pct
+1.25,1.39524,0.688441,81.0,1.532688,0.356594,-1.682371,1.648821,2.906296
+1.3,1.394011,0.599729,69.0,1.536273,0.123502,-1.920233,1.65817,2.355767
+1.35,1.393347,0.551817,53.0,1.537694,0.03112,-2.014505,1.671378,1.577995
+1.4,1.392926,0.521431,39.0,1.537483,0.044856,-2.000488,1.68054,1.038479

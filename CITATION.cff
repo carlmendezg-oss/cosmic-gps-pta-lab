@@ -1,18 +1,29 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the archived software release."
+message: "If you use Cosmic GPS / PTA Network Lab in research, teaching, or a thesis, please cite this software."
 title: "Cosmic GPS / PTA Network Lab"
+version: "0.5.6"
+date-released: "2026-08-27"
 type: software
-version: 0.2.0
-date-released: 2026-08-27
 authors:
   - family-names: "Méndez"
     given-names: "Carlos"
-license: MIT
+    orcid: "https://orcid.org/0000-0003-3232-9188"
+repository-code: "https://github.com/carlmendezg-oss/cosmic-gps-pta-lab"
+url: "https://carlmendezg-oss.github.io/cosmic-gps-pta-lab/"
+abstract: >-
+  Open browser-based research and teaching laboratory integrating pulsar-navigation
+  geometry, weighted least-squares and adaptive Kalman state estimation,
+  PTA-inspired correlated-network diagnostics, SVD/Hankel-HODMD modal analysis,
+  reproducible synthetic data export, and quantitative method benchmarking.
 keywords:
   - pulsars
+  - XNAV
   - pulsar timing array
   - navigation
-  - XNAV
+  - Kalman filter
+  - adaptive filtering
+  - HODMD
+  - singular value decomposition
   - Hellings-Downs
-  - NANOGrav
   - scientific visualization
+license: MIT

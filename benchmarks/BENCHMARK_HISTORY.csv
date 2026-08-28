@@ -1,0 +1,32 @@
+version,method,benchmark,metric,value,unit,reference
+0.3,WLS,static-zero-noise,state_error,1e-09,approx_state_units,numerical correctness baseline
+0.4,WLS,matched-constant-velocity,RMS_position_error,3.4398,km,20 pulsars; sigma=20us
+0.4,Kalman,matched-constant-velocity,RMS_position_error,1.0749,km,68.75% reduction vs WLS
+0.5,SVD,monopole_sigma0.5,median_template_similarity,99.82,percent,200 seeds
+0.5.1,Hankel-HODMD-d16-r2,period_sigma0.50,median_period_error,0.962,percent,80.43% lower than FFT
+0.5.2,Hankel-HODMD-d32-r2,two_frequency_sigma0.50,two_frequency_valid_rate,0.0,percent,one conjugate pair cannot separate two frequencies
+0.5.2,Hankel-HODMD-d32-r4,two_frequency_sigma0.50,two_frequency_valid_rate,100.0,percent,300 seeds
+0.5.2,Hankel-HODMD-d32-r4,two_frequency_sigma0.50,median_period_set_error,0.695,percent,76.1% lower than two-peak FFT
+0.5.2,Hankel-r2,two_frequency_sigma0.50,median_clean_reconstruction_error,41.575,percent,300 seeds
+0.5.2,Hankel-r4,two_frequency_sigma0.50,median_clean_reconstruction_error,21.674,percent,47.87% lower than r2; 66.21% lower than raw noisy signal
+0.5.2,Hankel-r6,two_frequency_sigma0.50,median_clean_reconstruction_error,28.512,percent,higher rank begins fitting noise
+0.5.2,Hankel-r8,two_frequency_sigma0.50,median_clean_reconstruction_error,33.744,percent,higher rank begins fitting noise
+0.5.3,WLS,midcourse-deltaV,median_RMS_position_error,3.4752,km,300 seeds; 20 hybrid pulsars; sigma=20us; dt=600s
+0.5.3,Fixed-Kalman,midcourse-deltaV,median_RMS_position_error,21.6321,km,constant-velocity Q; model mismatch after delta-v
+0.5.3,Adaptive-Kalman-NIS,midcourse-deltaV,median_RMS_position_error,1.6144,km,92.54% lower than fixed KF
+0.5.3,Adaptive-Kalman-NIS,midcourse-deltaV,median_p95_position_error,2.8123,km,95.62% lower than fixed KF
+0.5.3,Adaptive-Kalman-NIS,midcourse-deltaV,median_max_position_error,4.7844,km,93.55% lower than fixed KF
+0.5.3,Adaptive-Kalman-NIS,midcourse-deltaV,median_detection_delay,0.0,samples,NIS threshold 18.47
+0.5.3,Adaptive-Kalman-NIS,nominal-constant-velocity,median_RMS_penalty_vs_fixed,0.276,percent,cost of adaptivity under matched model
+0.5.3,Adaptive-Kalman-NIS,nominal-constant-velocity,false_trigger_step_rate,0.0639,percent,300 seeds x 120 samples
+0.5.5,Hybrid-Adaptive-KF,small-gradual-dv0.005-duration40,median_RMS_position_error,1.7467,km,5.39% lower than threshold-only adaptive
+0.5.5,Hybrid-Adaptive-KF,small-gradual-dv0.005-duration40,improvement_vs_fixed,6.071,percent,NIS impulse gate + CUSUM slow detector
+0.5.5,Hybrid-Adaptive-KF,large-impulse-dv0.04,median_RMS_position_error,1.6033,km,impulse performance retained vs v0.5.3 threshold method
+0.5.5,Hybrid-Adaptive-KF,nominal-cruise,median_RMS_penalty_vs_fixed,0.276,percent,cost of hybrid adaptivity
+0.5.5,Hybrid-Adaptive-KF,25-case-duration-magnitude-envelope,cases_better_than_threshold_adaptive,84.0,percent,80 seeds per case
+0.5.5,Hybrid-Adaptive-KF,25-case-duration-magnitude-envelope,cases_better_than_fixed_kf,92.0,percent,80 seeds per case
+0.5.5,Hybrid-Adaptive-KF,tiny-slow-dv0.0025-duration40,median_RMS_position_error,1.5579,km,remaining boundary: still slightly worse than fixed KF
+0.5.6,Continuous-IAE-candidate-REJECTED,tiny-slow-dv0.0025-duration40,median_RMS_position_error,1.5423,km,200 seeds; only 0.05% better than fixed KF; gain not robust
+0.5.6,Continuous-IAE-candidate-REJECTED,nominal-cruise,median_RMS_position_error,1.4144,km,200 seeds; active in 83.5% of nominal runs
+0.5.6,Continuous-IAE-candidate-REJECTED,small-gradual-dv0.005-duration40,improvement_vs_hybrid_v0.5.5,3.2468,percent,real but not sufficient to justify added adaptive activity
+0.5.6,Hybrid-Adaptive-KF-v0.5.5-ACCEPTED,adaptive-branch-convergence,status,1.0,accepted,retained as mature adaptive-Q baseline after v0.5.6 audit

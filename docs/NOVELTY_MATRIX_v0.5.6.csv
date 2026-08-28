@@ -1,0 +1,15 @@
+component,prior_art_status,assessment,publication_requirement
+Pulsar PNT geometry,Mature prior art,Not novel,Use as foundation
+WLS position and clock,Mature prior art,Not novel,Transparent baseline
+PDOP and pulsar geometry selection,Established in XNAV,Not novel alone,Cross-domain study only
+Open pulsar navigation simulator,OpenXNAV/PLANTS precedent,Limited novelty,Browser integration and reproducibility
+NG15 PTA sensitivity proxy as nav weight,No direct equivalent identified,Potentially distinctive exploratory,Compare with realistic X-ray weights
+Kalman filtering,Mature,Not novel,Reference baseline
+NIS adaptive Kalman,Adaptive filtering prior art,Incremental at best,Compare against published adaptive methods
+Hybrid NIS+CUSUM adaptive,Related methods exist,Potentially incremental,Demonstrate envelope advantage under realistic XNAV measurements
+M/D/HD PTA decomposition,Mature PTA prior art,Not novel,Educational/network integration only
+SVD spatial network modes,Generic SVD/PCA mature,Potentially useful integration,Compare with MCOS/harmonic PTA methods
+Hankel-SVD pulsar processing,Direct 2026 prior art,Not novel generically,Distinguish network residual use
+HODMD on multichannel pulsar residual network,No direct match found in searches,Potentially distinctive,Formal realistic validation and comparator methods
+Browser PNT+PTA+HODMD+exports,No direct equivalent identified,Strong software integration novelty,Polish tests schemas and external use case
+Versioned accept/reject benchmark governance,Generic reproducibility concept but unusual in XNAV lab,Strong methodological software contribution,Automated CI and archived benchmarks

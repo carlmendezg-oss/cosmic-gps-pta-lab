@@ -1,0 +1,6 @@
+scenario,wls_rms_km,fixed_kf_rms_km,hybrid_v055_rms_km,continuous_candidate_rms_km,continuous_vs_hybrid_improvement_pct,continuous_vs_fixed_improvement_pct,continuous_active_run_pct
+nominal,3.463073,1.398946,1.408191,1.414357,-0.437864,-1.101577,83.5
+tiny_slow_dv0.0025_d40,3.463073,1.543011,1.563283,1.542283,1.343279,0.047145,99.0
+small_gradual_dv0.005_d40,3.463073,1.864613,1.743811,1.687192,3.246815,9.515147,100.0
+medium_gradual_dv0.02_d24,3.463073,6.186285,1.863385,1.834862,1.530685,70.339836,100.0
+large_impulse_dv0.04_d1,3.463073,16.096077,1.606278,1.582509,1.479739,90.168354,100.0
